@@ -18,6 +18,7 @@ import org.lineageos.updater.data.source.local.UpdatesLocalDataSource
 import org.lineageos.updater.data.source.network.UpdatesNetworkDataSource
 import org.lineageos.updater.data.source.network.toUpdate
 import org.lineageos.updater.deviceinfo.DeviceInfoUtils
+import org.lineageos.updater.download.ParallelDownloadClient
 import org.lineageos.updater.notifications.NotificationHelper
 import org.lineageos.updater.util.NetworkMonitor
 import java.io.IOException
@@ -107,7 +108,10 @@ class UpdatesRepository(
                 it.downloadId !in networkIds && it.downloadId != Update.LOCAL_ID &&
                         it.downloadUrl != null
             }.forEach {
-                it.file?.delete()
+                it.file?.let { file ->
+                    file.delete()
+                    ParallelDownloadClient.deletePartFiles(file)
+                }
                 localDataSource.removeUpdate(it.downloadId)
             }
         }

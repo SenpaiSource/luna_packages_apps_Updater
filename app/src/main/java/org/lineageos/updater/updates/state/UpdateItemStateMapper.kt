@@ -199,7 +199,9 @@ class UpdateItemStateMapper(
     }
 
     private fun downloadedSize(update: Update): String {
-        val downloaded = Formatter.formatShortFileSize(context, update.file?.length() ?: 0L)
+        // Parallel downloads keep their data in part files until the final merge.
+        val downloadedBytes = update.fileSize * update.progress.coerceIn(0, 100) / 100
+        val downloaded = Formatter.formatShortFileSize(context, downloadedBytes)
         val total = Formatter.formatShortFileSize(context, update.fileSize)
 
         return context.getString(R.string.list_download_progress_newer, downloaded, total)
